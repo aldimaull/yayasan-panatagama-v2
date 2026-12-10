@@ -1,0 +1,53 @@
+name: Build & Deploy Astro Site
+
+on:
+  push:
+    branches: [main]
+  repository_dispatch:
+    types: [wp-publish]
+  workflow_dispatch: {}
+
+# Cegah 2 proses deploy FTP jalan bersamaan jika admin klik Update berkali-kali
+concurrency:
+  group: deploy-panatagama
+  cancel-in-progress: true
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: "npm"
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build Astro site
+        run: npm run build
+        env:
+          WP_REST_URL: ${{ secrets.WP_REST_URL }}
+
+      - name: Check internal links
+        run: npm run check:links
+
+      - name: Deploy via FTP
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          local-dir: ./dist/
+          server-dir: ./
+          exclude: |
+            **/.git*
+            **/.git*/**
+            **/node_modules/**
+            **/.well-known/**
+            **/cgi-bin/**
+            **/.htaccess
