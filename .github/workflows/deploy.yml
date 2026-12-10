@@ -36,6 +36,16 @@ jobs:
       - name: Check internal links
         run: npm run check:links
 
+      - name: Test FTP connectivity
+        env:
+          FTP_HOST: ${{ secrets.FTP_SERVER }}
+        run: |
+          echo "Checking DNS resolution..."
+          getent ahostsv4 "$FTP_HOST"
+
+          echo "Testing FTP port 21..."
+          nc -4 -zv -w 15 "$FTP_HOST" 21
+
       - name: Deploy via FTP
         uses: SamKirkland/FTP-Deploy-Action@v4.3.5
         with:
