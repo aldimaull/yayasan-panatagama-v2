@@ -1,0 +1,241 @@
+---
+import '@fontsource-variable/plus-jakarta-sans';
+// URL font di-preload agar teks hero tidak menunggu rantai CSS → font (memperbaiki LCP)
+import jakartaLatin from '@fontsource-variable/plus-jakarta-sans/files/plus-jakarta-sans-latin-wght-normal.woff2?url';
+import '../styles/global.css';
+import { ClientRouter } from 'astro:transitions';
+import Navbar from '../components/Navbar.astro';
+import Footer from '../components/Footer.astro';
+import FloatingWhatsApp from '../components/FloatingWhatsApp.astro';
+import { site, contact, campuses, foundationLocation } from '../data/site';
+import { schoolUnits } from '../data/units';
+
+interface Props {
+  title: string;
+  description?: string;
+  /** Path gambar OG di /public (contoh: "/og-image.jpg") atau URL absolut (mis. cover WordPress) */
+  image?: string;
+  imageAlt?: string;
+  noindex?: boolean;
+  type?: 'website' | 'article';
+  publishedTime?: string;
+  modifiedTime?: string;
+  articleSection?: string;
+  /** Matikan bila halaman berakhir dengan section gelap yang langsung menempel footer */
+  footerWave?: boolean;
+}
+
+const {
+  title,
+  description = site.description,
+  image = '/og-image.jpg',
+  imageAlt,
+  noindex = false,
+  type = 'website',
+  publishedTime,
+  modifiedTime,
+  articleSection,
+  footerWave = true,
+} = Astro.props as Props;
+
+const baseUrl = Astro.site ?? site.url;
+const fullTitle =
+  title === site.name
+    ? `${site.name} — ${site.tagline}`
+    : title.includes(site.name)
+      ? title
+      : `${title} | ${site.name}`;
+const canonical = new URL(Astro.url.pathname, baseUrl).href;
+const isRemoteImage = /^https?:\/\//.test(image);
+const ogImage = isRemoteImage ? image : new URL(image, baseUrl).href;
+const ogImageAlt = imageAlt ?? fullTitle;
+
+const campusById = new Map(campuses.map((c) => [c.id, c]));
+
+const schema = {
+  '@context': 'https://schema.org',
+  '@type': 'EducationalOrganization',
+  '@id': `${site.url}/#organization`,
+  name: site.name,
+  alternateName: site.brand,
+  url: site.url,
+  logo: {
+    '@type': 'ImageObject',
+    url: new URL('/favicon-192.png', site.url).href,
+    width: 192,
+    height: 192,
+  },
+  image: new URL('/og-image.jpg', site.url).href,
+  description: site.description,
+  slogan: site.tagline,
+  telephone: `+${contact.mainWhatsApp.number}`,
+  email: contact.email,
+  areaServed: {
+    '@type': 'City',
+    name: 'Subang',
+    containedInPlace: {
+      '@type': 'AdministrativeArea',
+      name: 'Jawa Barat',
+    },
+  },
+  openingHoursSpecification: [
+    {
+      '@type': 'OpeningHoursSpecification',
+      dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'],
+      opens: '07:00',
+      closes: '15:30',
+    },
+  ],
+  sameAs: [contact.social.instagram.url, contact.social.facebook.url, contact.social.youtube.url],
+  ...(foundationLocation.geo && {
+    geo: {
+      '@type': 'GeoCoordinates',
+      latitude: foundationLocation.geo.lat,
+      longitude: foundationLocation.geo.lng,
+    },
+  }),
+  address: campuses.map((c) => ({
+    '@type': 'PostalAddress',
+    streetAddress: c.address,
+    addressLocality: 'Subang',
+    addressRegion: 'Jawa Barat',
+    addressCountry: 'ID',
+  })),
+  department: schoolUnits.map((u) => {
+    const campus = campusById.get(u.campusId);
+    return {
+      '@type': u.slug === 'course' ? 'EducationalOrganization' : 'School',
+      name: u.fullName,
+      url: new URL(`/unit/${u.slug}`, site.url).href,
+      telephone: `+${u.wa.number}`,
+      ...(campus && {
+        address: {
+          '@type': 'PostalAddress',
+          streetAddress: campus.address,
+          addressLocality: 'Subang',
+          addressRegion: 'Jawa Barat',
+          addressCountry: 'ID',
+        },
+        ...(campus.geo && {
+          geo: {
+            '@type': 'GeoCoordinates',
+            latitude: campus.geo.lat,
+            longitude: campus.geo.lng,
+          },
+        }),
+      }),
+    };
+  }),
+};
+---
+
+<!doctype html>
+<html lang="id" class="scroll-smooth">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="generator" content={Astro.generator} />
+    <link rel="canonical" href={canonical} />
+
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#0A593A" />
+    <meta name="author" content={site.name} />
+    {noindex && <meta name="robots" content="noindex, nofollow" />}
+
+    <!-- Open Graph -->
+    <meta property="og:type" content={type} />
+    <meta property="og:site_name" content={site.name} />
+    <meta property="og:locale" content={site.locale} />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImage} />
+    {!isRemoteImage && <meta property="og:image:width" content="1200" />}
+    {!isRemoteImage && <meta property="og:image:height" content="630" />}
+    <meta property="og:image:alt" content={ogImageAlt} />
+    {type === 'article' && publishedTime && <meta property="article:published_time" content={publishedTime} />}
+    {type === 'article' && modifiedTime && <meta property="article:modified_time" content={modifiedTime} />}
+    {type === 'article' && articleSection && <meta property="article:section" content={articleSection} />}
+
+    <!-- Twitter -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={fullTitle} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImage} />
+    <meta name="twitter:image:alt" content={ogImageAlt} />
+
+    <link rel="preload" as="font" type="font/woff2" href={jakartaLatin} crossorigin="anonymous" />
+    <link rel="preload" as="font" type="font/ttf" href="/fonts/FRML436N.TTF" crossorigin="anonymous" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
+    <link rel="icon" type="image/png" sizes="192x192" href="/favicon-192.png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+
+    <script type="application/ld+json" is:inline set:html={JSON.stringify(schema)} />
+
+    <!-- Meta tambahan per halaman (mis. structured data artikel) -->
+    <slot name="head" />
+
+    <ClientRouter />
+  </head>
+
+  <body class="min-h-screen overflow-x-hidden">
+    <a
+      href="#konten"
+      class="sr-only left-4 top-4 z-[60] rounded-full bg-primary-600 px-5 py-3 font-semibold text-white focus:not-sr-only focus:fixed"
+    >
+      Lompat ke konten utama
+    </a>
+
+    <Navbar />
+
+    <main id="konten">
+      <slot />
+    </main>
+
+    <Footer showWave={footerWave} />
+    <FloatingWhatsApp />
+
+    <!-- Observer tunggal untuk seluruh animasi scroll-reveal di halaman -->
+    <script>
+      function initReveal() {
+        // `astro:page-load` juga menyala saat pemuatan awal — hanya proses elemen baru
+        const items = document.querySelectorAll('[data-reveal]:not(.is-revealed):not([data-observed])');
+        if (!items.length) return;
+        items.forEach((el) => el.setAttribute('data-observed', '1'));
+
+        if (
+          !('IntersectionObserver' in window) ||
+          window.matchMedia('(prefers-reduced-motion: reduce)').matches
+        ) {
+          items.forEach((el) => el.classList.add('is-revealed'));
+          return;
+        }
+
+        const io = new IntersectionObserver(
+          (entries) => {
+            for (const entry of entries) {
+              if (!entry.isIntersecting) continue;
+              entry.target.classList.add('is-revealed');
+              io.unobserve(entry.target);
+            }
+          },
+          { rootMargin: '0px 0px -10% 0px', threshold: 0.12 },
+        );
+
+        items.forEach((el) => {
+          // Elemen yang sudah terlihat saat halaman dimuat langsung ditampilkan
+          if (el.getBoundingClientRect().top < window.innerHeight * 0.9) {
+            el.classList.add('is-revealed');
+          } else {
+            io.observe(el);
+          }
+        });
+      }
+
+      initReveal();
+      document.addEventListener('astro:page-load', initReveal);
+    </script>
+  </body>
+</html>

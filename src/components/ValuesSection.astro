@@ -1,0 +1,229 @@
+---
+import { Image } from "astro:assets";
+import Icon from "./Icon.astro";
+import Ornament from "./Ornament.astro";
+import Reveal from "./Reveal.astro";
+import { img } from "../lib/images";
+import { values, habits } from "../data/site";
+import SectionHeading from "./SectionHeading.astro";
+
+interface Props {
+  /** Latar lembut section: default warm sand-gold agar terasa hangat dan tidak kaku */
+  surface?: "sand" | "warm";
+}
+const { surface = "warm" } = Astro.props as Props;
+
+const valueAccents = [
+  {
+    iconBg:
+      "bg-primary-50 text-primary-600 group-hover:bg-primary-600 group-hover:text-white",
+    badge: "bg-primary-50 text-primary-700",
+    ring: "hover:border-primary-200",
+  },
+  {
+    iconBg:
+      "bg-secondary-50 text-secondary-600 group-hover:bg-secondary-500 group-hover:text-white",
+    badge: "bg-secondary-50 text-secondary-700",
+    ring: "hover:border-secondary-200",
+  },
+  {
+    iconBg:
+      "bg-gold-50 text-gold-600 group-hover:bg-gold-400 group-hover:text-primary-900",
+    badge: "bg-gold-100 text-gold-700",
+    ring: "hover:border-gold-300",
+  },
+];
+---
+
+<section
+  id="nilai"
+  class:list={[
+    "section relative overflow-hidden",
+    surface === "warm"
+      ? "bg-gradient-to-b from-sand-50 via-gold-50/45 to-sand-50"
+      : "bg-gradient-to-b from-sand-100/70 via-gold-50/40 to-sand-50",
+  ]}
+  aria-labelledby="nilai-heading"
+>
+  <!-- Aksen latar organik & hangat -->
+  <Ornament
+    type="blob"
+    class="pointer-events-none absolute -left-44 top-12 h-[30rem] w-[30rem] text-gold-100/70"
+  />
+  <Ornament
+    type="blob"
+    class="pointer-events-none absolute -right-40 bottom-16 h-[32rem] w-[32rem] text-secondary-50/90"
+  />
+  <div
+    class="pointer-events-none absolute left-1/2 top-0 h-64 w-[42rem] -translate-x-1/2 rounded-full bg-gold-200/20 blur-3xl"
+  >
+  </div>
+
+  <div class="container relative">
+    <!-- Pembuka Core Values -->
+    <div class="grid gap-6 lg:grid-cols-12 lg:items-end lg:gap-12">
+      <Reveal class="lg:col-span-5">
+        <span
+          class="inline-flex items-center gap-2 rounded-full border border-gold-200 bg-white/90 px-4 py-2 text-xs font-extrabold uppercase tracking-wider text-secondary-600 shadow-sm"
+        >
+          <Icon name="sparkles" size={14} class="text-gold-500" />
+          Core Values Statement
+        </span>
+        <SectionHeading
+          title="Nilai yang menuntun setiap langkah belajar"
+          highlight="setiap langkah"
+          align="left"
+          maxW="max-w-3xl"
+        />
+        <p class="mt-3 text-sm font-semibold text-ink-muted" lang="en">
+          Core Value of Panatagama Islamic School
+        </p>
+      </Reveal>
+
+      <Reveal delay={100} class="lg:col-span-7">
+        <div
+          class="rounded-3xl border border-gold-200/70 bg-white/85 p-6 shadow-soft backdrop-blur-sm md:p-7"
+          lang="en"
+        >
+          <p
+            class="text-[0.975rem] leading-8 text-pretty text-ink-soft md:text-base"
+          >
+            We build an educational environment rooted in Islamic teachings and
+            values, while encouraging students to imagine, think creatively, and
+            develop original ideas. Every learning process is directed toward
+            meaningful purposes, so that the knowledge and work produced can
+            bring benefits to oneself, others, and the surrounding community.
+          </p>
+        </div>
+      </Reveal>
+    </div>
+
+    <!-- 3 Pilar Nilai -->
+    <div class="mt-10 grid gap-6 md:mt-12 md:grid-cols-3">
+      {
+        values.map((v, i) => {
+          const accent = valueAccents[i % valueAccents.length];
+          return (
+            <Reveal delay={i * 90} class="h-full">
+              <article
+                class={`group flex h-full flex-col rounded-4xl border border-sand-200/90 bg-white p-7 shadow-soft transition-all duration-500 ease-out-expo hover:-translate-y-1.5 hover:shadow-md md:p-8 ${accent.ring}`}
+              >
+                <div class="flex items-center justify-between gap-3">
+                  <span
+                    class={`flex h-12 w-12 items-center justify-center rounded-2xl transition-colors duration-300 ${accent.iconBg}`}
+                  >
+                    <Icon name={v.icon as any} size={24} />
+                  </span>
+                  <span
+                    class={`rounded-full px-3 py-1 text-xs font-extrabold tracking-wider ${accent.badge}`}
+                  >
+                    {String(i + 1).padStart(2, "0")}
+                  </span>
+                </div>
+
+                <h3
+                  class="mt-6 text-2xl font-extrabold tracking-tight text-primary-800"
+                  lang="en"
+                >
+                  {v.title}
+                </h3>
+
+                <p
+                  class="mt-3 flex-1 text-[0.95rem] leading-relaxed text-ink-soft"
+                  lang="id"
+                >
+                  {v.descInd}
+                </p>
+
+                <p
+                  class="mt-5 rounded-2xl bg-sand-50 px-4 py-3.5 text-[0.825rem] italic leading-relaxed text-ink-muted"
+                  lang="en"
+                >
+                  “{v.descEng}”
+                </p>
+              </article>
+            </Reveal>
+          );
+        })
+      }
+    </div>
+
+    <!-- Panatagama Habits Forming -->
+    <Reveal delay={120}>
+      <div
+        class="mt-12 overflow-hidden rounded-[2.5rem] border border-gold-200/70 bg-white p-7 shadow-soft md:mt-16 md:p-10 lg:p-12"
+      >
+        <div class="grid gap-10 lg:grid-cols-12 lg:items-start lg:gap-12">
+          <div class="min-w-0 lg:col-span-5">
+            <span
+              class="inline-flex items-center gap-2 rounded-full bg-gold-100 px-3.5 py-1.5 text-xs font-extrabold uppercase tracking-wider text-gold-700"
+              lang="en"
+            >
+              <Icon name="moon-star" size={13} />
+              Panatagama Habits Forming
+            </span>
+            <h3
+              class="mt-4 max-w-lg text-display-sm text-balance text-primary-800"
+            >
+              Mengapa harus Panatagama Islamic School?
+            </h3>
+            <p class="mt-3 max-w-prose text-[0.95rem] leading-7 text-ink-soft">
+              Menanamkan dan membiasakan nilai-nilai positif melalui Panatagama
+              Habits Forming yang diterapkan secara hangat dan konsisten dalam
+              proses pembelajaran maupun keseharian anak.
+            </p>
+
+            <div class="relative mt-7 overflow-hidden rounded-3xl shadow-soft">
+              <Image
+                src={img("stem")}
+                alt="Kegiatan belajar dan pembiasaan positif siswa Panatagama Islamic School Subang"
+                widths={[420, 700, 1000]}
+                sizes="(min-width: 1024px) 38vw, (min-width: 640px) 36rem, 90vw"
+                class="aspect-[4/3] w-full object-cover"
+                loading="lazy"
+              />
+              <div
+                class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-primary-950/75 via-primary-950/25 to-transparent p-5"
+              >
+                <p
+                  class="inline-flex items-center gap-2 rounded-full bg-white/95 px-3.5 py-1.5 text-xs font-bold text-primary-800 shadow-sm"
+                >
+                  <Icon
+                    name="check"
+                    size={13}
+                    class="text-secondary-500"
+                    strokeWidth={2.5}
+                  />
+                  Pembiasaan karakter positif setiap hari
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <ul
+            class="grid content-start gap-4 sm:grid-cols-2 lg:col-span-7"
+            aria-label="Program Panatagama Habits Forming"
+          >
+            {
+              habits.map((h, i) => (
+                <li class="group min-w-0 rounded-2xl border border-sand-200/90 bg-sand-50/80 p-5 transition-all duration-300 ease-out-expo hover:-translate-y-0.5 hover:border-gold-300 hover:bg-gold-50/60 hover:shadow-sm">
+                  <div class="flex items-start gap-3">
+                    <span class="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-gold-100 text-xs font-extrabold text-gold-700 transition-colors duration-300 group-hover:bg-secondary-500 group-hover:text-white">
+                      {String(i + 1).padStart(2, "0")}
+                    </span>
+                    <h4 class="text-[0.95rem] font-extrabold leading-snug text-primary-800">
+                      {h.habit}
+                    </h4>
+                  </div>
+                  <p class="mt-3 text-[0.875rem] leading-relaxed text-ink-soft">
+                    {h.desc}
+                  </p>
+                </li>
+              ))
+            }
+          </ul>
+        </div>
+      </div>
+    </Reveal>
+  </div>
+</section>
